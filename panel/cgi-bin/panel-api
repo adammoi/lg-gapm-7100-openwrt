@@ -1,0 +1,333 @@
+#!/bin/sh
+# Authenticated JSON API for LG GAPM-7100 Simple Panel
+# Uses native OpenWrt ubus session authentication (root password)
+
+json_escape() {
+  printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g; s/	/\\t/g' | tr -d '\r\n'
+}
+
+wpa_escape() {
+  printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g' | tr -d '\r\n'
+}
+
+send_json() {
+  local status="${1:-200 OK}"
+  local body="$2"
+  printf 'Status: %s\r\n' "$status"
+  printf 'Content-Type: application/json; charset=utf-8\r\n'
+  printf 'Cache-Control: no-store\r\n\r\n'
+  printf '%s\n' "$body"
+  exit 0
+}
+
+# Parse action from QUERY_STRING safely
+ACTION=$(printf '%s' "$QUERY_STRING" | sed -n 's/.*action=\([a-z_]*\).*/\1/p')
+
+# Read POST body (max 4KB)
+BODY=""
+if [ "$REQUEST_METHOD" = "POST" ]; then
+  CLEN="${CONTENT_LENGTH:-0}"
+  case "$CLEN" in
+    ''|*[!0-9]*) CLEN=0 ;;
+  esac
+  if [ "$CLEN" -gt 0 ] && [ "$CLEN" -le 4096 ]; then
+    BODY=$(dd bs=1 count="$CLEN" 2>/dev/null)
+  fi
+fi
+
+# Login endpoint (unauthenticated)
+if [ "$ACTION" = "login" ]; then
+  [ "$REQUEST_METHOD" = "POST" ] || send_json "405 Method Not Allowed" '{"ok":false,"error":"POST required"}'
+  PW=$(printf '%s' "$BODY" | jsonfilter -e '@.password' 2>/dev/null)
+  [ -n "$PW" ] || send_json "400 Bad Request" '{"ok":false,"error":"empty_password"}'
+  PW_ESC=$(json_escape "$PW")
+  RES=$(ubus call session login "{\"username\":\"root\",\"password\":\"$PW_ESC\",\"timeout\":3600}" 2>/dev/null)
+  TOK=$(printf '%s' "$RES" | jsonfilter -e '@.ubus_rpc_session' 2>/dev/null)
+  if [ -n "$TOK" ] && [ "$TOK" != "00000000000000000000000000000000" ]; then
+    printf 'Status: 200 OK\r\n'
+    printf 'Content-Type: application/json; charset=utf-8\r\n'
+    printf 'Cache-Control: no-store\r\n'
+    printf 'Set-Cookie: lg_panel_token=%s; Path=/; Max-Age=3600; HttpOnly; SameSite=Strict\r\n\r\n' "$TOK"
+    printf '{"ok":true}\n'
+    exit 0
+  else
+    send_json "401 Unauthorized" '{"ok":false,"error":"wrong_password"}'
+  fi
+fi
+
+# Verify ubus session token from HttpOnly cookie
+RAW_TOK=$(printf '%s' "$HTTP_COOKIE" | sed -n 's/.*lg_panel_token=\([0-9a-f]*\).*/\1/p')
+TOKEN=$(printf '%s' "$RAW_TOK" | tr -cd '0-9a-f')
+if [ "${#TOKEN}" -ne 32 ]; then
+  send_json "401 Unauthorized" '{"ok":false,"error":"unauthorized"}'
+fi
+SESS=$(ubus call session get "{\"ubus_rpc_session\":\"$TOKEN\"}" 2>/dev/null)
+SUSER=$(printf '%s' "$SESS" | jsonfilter -e '@.values.username' 2>/dev/null)
+if [ "$SUSER" != "root" ]; then
+  send_json "401 Unauthorized" '{"ok":false,"error":"session_expired"}'
+fi
+
+if [ "$ACTION" = "logout" ]; then
+  ubus call session destroy "{\"ubus_rpc_session\":\"$TOKEN\"}" >/dev/null 2>&1
+  printf 'Status: 200 OK\r\n'
+  printf 'Content-Type: application/json; charset=utf-8\r\n'
+  printf 'Cache-Control: no-store\r\n'
+  printf 'Set-Cookie: lg_panel_token=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict\r\n\r\n'
+  printf '{"ok":true}\n'
+  exit 0
+fi
+
+if [ "$ACTION" = "status" ]; then
+  HOST=$(uci -q get system.@system[0].hostname || echo "lg7100")
+  UPTIME_SEC=$(cut -d. -f1 /proc/uptime 2>/dev/null || echo 0)
+  LOAD=$(cut -d' ' -f1 /proc/loadavg 2>/dev/null || echo "0.00")
+
+  MEM_TOTAL=$(awk '/MemTotal:/ {printf "%d", $2/1024}' /proc/meminfo)
+  MEM_AVAIL=$(awk '/MemAvailable:/ {printf "%d", $2/1024}' /proc/meminfo)
+  [ -z "$MEM_AVAIL" ] && MEM_AVAIL=$(awk '/MemFree:/ {printf "%d", $2/1024}' /proc/meminfo)
+  MEM_USED=$((MEM_TOTAL - MEM_AVAIL))
+
+  DF_LINE=$(df -m /overlay 2>/dev/null | tail -n 1)
+  STOR_TOT=$(echo "$DF_LINE" | awk '{print $2}')
+  STOR_USED=$(echo "$DF_LINE" | awk '{print $3}')
+  STOR_FREE=$(echo "$DF_LINE" | awk '{print $4}')
+
+  # Saved uplink config
+  CFG_SSID=$(sed -n 's/^[[:space:]]*ssid="\(.*\)"$/\1/p' /etc/wpa_wwan.conf 2>/dev/null | head -n1)
+  CFG_OPEN="0"
+  grep -q 'key_mgmt=NONE' /etc/wpa_wwan.conf 2>/dev/null && CFG_OPEN="1"
+  CH2=$(uci -q get wireless.radio1.channel)
+
+  # Uplink live status (wlan1-7)
+  LINK_OUT=$(iw dev wlan1-7 link 2>/dev/null)
+  UP_CONN="false"
+  UP_SSID=""
+  UP_SIG=""
+  UP_FREQ=""
+  if echo "$LINK_OUT" | grep -q "^Connected to "; then
+    UP_CONN="true"
+    UP_SSID=$(echo "$LINK_OUT" | sed -n 's/^[[:space:]]*SSID: //p' | head -n1)
+    UP_SIG=$(echo "$LINK_OUT" | sed -n 's/^[[:space:]]*signal: \([-0-9]*\).*/\1/p' | head -n1)
+    UP_FREQ=$(echo "$LINK_OUT" | sed -n 's/^[[:space:]]*freq: //p' | head -n1)
+  fi
+  UP_IP=$(ip -4 addr show wlan1-7 2>/dev/null | awk '/inet / {sub(/\/.*/,"",$2); print $2; exit}')
+  UP_GW=$(ip route show default 2>/dev/null | awk '{print $3; exit}')
+  RX_BYTES=$(cat /sys/class/net/wlan1-7/statistics/rx_bytes 2>/dev/null || echo 0)
+  TX_BYTES=$(cat /sys/class/net/wlan1-7/statistics/tx_bytes 2>/dev/null || echo 0)
+
+  PING_MS=""
+  if printf '%s' "$QUERY_STRING" | grep -q "ping=1"; then
+    PING_MS=$(ping -c 1 -W 1 1.1.1.1 2>/dev/null | sed -n 's/.*time=\([0-9.]*\).*/\1/p' | head -n1)
+  fi
+
+  # Wi-Fi AP configs
+  SSID5=$(uci -q get wireless.default_radio0.ssid)
+  KEY5=$(uci -q get wireless.default_radio0.key)
+  DIS5=$(uci -q get wireless.default_radio0.disabled || echo 0)
+  CH5=$(uci -q get wireless.radio0.channel)
+
+  SSID2=$(uci -q get wireless.default_radio1.ssid)
+  KEY2=$(uci -q get wireless.default_radio1.key)
+  DIS2=$(uci -q get wireless.default_radio1.disabled || echo 0)
+
+  STA5=$(iw dev wlan0 station dump 2>/dev/null | awk '/^Station / {mac=tolower($2)} /signal:/ {sig=$2; print mac" "sig}')
+  STA2=$(iw dev wlan1 station dump 2>/dev/null | awk '/^Station / {mac=tolower($2)} /signal:/ {sig=$2; print mac" "sig}')
+  CNT5=$(iw dev wlan0 station dump 2>/dev/null | grep -c "^Station ")
+  CNT2=$(iw dev wlan1 station dump 2>/dev/null | grep -c "^Station ")
+
+  CLIENTS="["
+  FIRST=1
+  if [ -f /tmp/dhcp.leases ]; then
+    while read -r _ mac ip name _; do
+      [ -n "$mac" ] || continue
+      lmac=$(printf '%s' "$mac" | tr 'A-F' 'a-f')
+      [ "$name" = "*" ] && name=""
+      band="LAN"
+      sig=""
+      s5=$(printf '%s\n' "$STA5" | awk -v m="$lmac" '$1==m {print $2; exit}')
+      s2=$(printf '%s\n' "$STA2" | awk -v m="$lmac" '$1==m {print $2; exit}')
+      if [ -n "$s5" ]; then
+        band="5 GHz"; sig="$s5"
+      elif [ -n "$s2" ]; then
+        band="2.4 GHz"; sig="$s2"
+      fi
+      state=$(ip neigh show dev br-lan "$ip" 2>/dev/null | awk '{print $NF; exit}')
+      if [ "$band" = "LAN" ] && [ "$state" != "REACHABLE" ] && [ "$state" != "DELAY" ] && [ "$state" != "STALE" ]; then
+        continue
+      fi
+      [ "$FIRST" -eq 0 ] && CLIENTS="${CLIENTS},"
+      FIRST=0
+      CLIENTS="${CLIENTS}{\"name\":\"$(json_escape "$name")\",\"ip\":\"$(json_escape "$ip")\",\"mac\":\"$(json_escape "$lmac")\",\"band\":\"$band\",\"signal\":\"$(json_escape "$sig")\"}"
+    done < /tmp/dhcp.leases
+  fi
+  CLIENTS="${CLIENTS}]"
+
+  LAN_IP=$(uci -q get network.lan.ipaddr || echo "192.168.10.1")
+
+  OUT=$(cat <<EOF
+{"ok":true,"system":{"hostname":"$(json_escape "$HOST")","lan_ip":"$(json_escape "$LAN_IP")","uptime":${UPTIME_SEC:-0},"load":"$(json_escape "$LOAD")","mem_used":${MEM_USED:-0},"mem_total":${MEM_TOTAL:-0},"stor_used":${STOR_USED:-0},"stor_free":${STOR_FREE:-0},"stor_total":${STOR_TOT:-0},"fw":"OpenWrt 21.02.0"},"uplink":{"connected":${UP_CONN},"ssid":"$(json_escape "$UP_SSID")","cfg_ssid":"$(json_escape "$CFG_SSID")","cfg_channel":"$(json_escape "$CH2")","cfg_open":"$CFG_OPEN","signal":"$(json_escape "$UP_SIG")","freq":"$(json_escape "$UP_FREQ")","ip":"$(json_escape "$UP_IP")","gateway":"$(json_escape "$UP_GW")","rx_bytes":${RX_BYTES:-0},"tx_bytes":${TX_BYTES:-0},"ping_ms":"$(json_escape "$PING_MS")"},"wifi":{"g5":{"ssid":"$(json_escape "$SSID5")","key":"$(json_escape "$KEY5")","disabled":"$(json_escape "$DIS5")","channel":"$(json_escape "$CH5")","clients":${CNT5:-0}},"g2":{"ssid":"$(json_escape "$SSID2")","key":"$(json_escape "$KEY2")","disabled":"$(json_escape "$DIS2")","channel":"$(json_escape "$CH2")","clients":${CNT2:-0}}},"clients":${CLIENTS}}
+EOF
+)
+  send_json "200 OK" "$OUT"
+fi
+
+if [ "$ACTION" = "scan_uplink" ]; then
+  # Scan 2.4 GHz networks cleanly on wlan1 (never crashes rtl8192cd)
+  OWN_SSID2=$(uci -q get wireless.default_radio1.ssid)
+  NETS=$(iwinfo wlan1 scan 2>/dev/null | awk -v own="$OWN_SSID2" '
+    function esc(s) {
+      gsub(/\\/, "\\\\", s)
+      gsub(/"/, "\\\"", s)
+      gsub(/\r/, "", s)
+      return s
+    }
+    function flush() {
+      if (ssid != "" && ssid != own && mode == "Master" && ch + 0 >= 1 && ch + 0 <= 13) {
+        is_open = (tolower(enc) == "none") ? "true" : "false"
+        is_wpa3 = (enc ~ /WPA3|SAE/) ? "true" : "false"
+        if (cnt > 0) printf ","
+        printf "{\"ssid\":\"%s\",\"bssid\":\"%s\",\"channel\":%d,\"signal\":%d,\"enc\":\"%s\",\"open\":%s,\"wpa3\":%s}", esc(ssid), esc(bssid), ch+0, sig+0, esc(enc), is_open, is_wpa3
+        cnt++
+      }
+      ssid=""; bssid=""; mode=""; ch=0; sig=-99; enc=""
+    }
+    /^Cell [0-9]+ - Address: / {
+      flush()
+      bssid = $5
+      next
+    }
+    /ESSID: "/ {
+      s = $0
+      sub(/^.*ESSID: "/, "", s)
+      sub(/"[[:space:]]*$/, "", s)
+      ssid = s
+      next
+    }
+    /Mode: / {
+      if (match($0, /Mode: [^ ]+/)) {
+        mode = substr($0, RSTART+6, RLENGTH-6)
+      }
+      if (match($0, /Channel: [0-9]+/)) {
+        ch = substr($0, RSTART+9, RLENGTH-9)
+      }
+      next
+    }
+    /Signal: / {
+      if (match($0, /Signal: -?[0-9]+/)) {
+        sig = substr($0, RSTART+8, RLENGTH-8)
+      }
+      next
+    }
+    /Encryption: / {
+      s = $0
+      sub(/^.*Encryption: /, "", s)
+      sub(/[[:space:]]+$/, "", s)
+      enc = s
+      next
+    }
+    END { flush() }
+  ')
+  send_json "200 OK" "{\"ok\":true,\"networks\":[${NETS}]}"
+fi
+
+if [ "$ACTION" = "save_uplink" ]; then
+  [ "$REQUEST_METHOD" = "POST" ] || send_json "405 Method Not Allowed" '{"ok":false,"error":"POST required"}'
+  U_SSID=$(printf '%s' "$BODY" | jsonfilter -e '@.ssid' 2>/dev/null | tr -d '\r\n')
+  U_PASS=$(printf '%s' "$BODY" | jsonfilter -e '@.password' 2>/dev/null | tr -d '\r\n')
+  U_CH=$(printf '%s' "$BODY" | jsonfilter -e '@.channel' 2>/dev/null | tr -cd '0-9')
+  U_OPEN=$(printf '%s' "$BODY" | jsonfilter -e '@.open' 2>/dev/null)
+
+  if [ -z "$U_SSID" ] || [ "${#U_SSID}" -gt 32 ]; then
+    send_json "400 Bad Request" '{"ok":false,"error":"invalid_uplink_ssid"}'
+  fi
+  if [ -z "$U_CH" ] || [ "$U_CH" -lt 1 ] || [ "$U_CH" -gt 13 ]; then
+    send_json "400 Bad Request" '{"ok":false,"error":"invalid_channel"}'
+  fi
+  if [ "$U_OPEN" != "1" ] && { [ "${#U_PASS}" -lt 8 ] || [ "${#U_PASS}" -gt 63 ]; }; then
+    send_json "400 Bad Request" '{"ok":false,"error":"invalid_uplink_password"}'
+  fi
+
+  ESC_SSID=$(wpa_escape "$U_SSID")
+  if [ "$U_OPEN" = "1" ]; then
+    printf 'network={\n ssid="%s"\n key_mgmt=NONE\n}\n' "$ESC_SSID" > /etc/wpa_wwan.conf
+  else
+    ESC_PASS=$(wpa_escape "$U_PASS")
+    printf 'network={\n ssid="%s"\n psk="%s"\n key_mgmt=WPA-PSK\n}\n' "$ESC_SSID" "$ESC_PASS" > /etc/wpa_wwan.conf
+  fi
+  chmod 600 /etc/wpa_wwan.conf
+
+  # Lock radio1 channel to match target AP + HT20 so rtl8192cd stays 100% stable
+  uci set wireless.radio1.channel="$U_CH"
+  uci set wireless.radio1.htmode="HT20"
+  uci set wireless.default_radio1.disabled="0"
+  uci commit wireless
+
+  # Ensure public fallback DNS exists in case upstream router uses a different subnet
+  if ! uci -q get dhcp.@dnsmasq[0].server | grep -q '1.1.1.1'; then
+    uci add_list dhcp.@dnsmasq[0].server='1.1.1.1'
+  fi
+  if ! uci -q get dhcp.@dnsmasq[0].server | grep -q '8.8.8.8'; then
+    uci add_list dhcp.@dnsmasq[0].server='8.8.8.8'
+  fi
+  uci commit dhcp
+  sync
+
+  # Clean reboot guarantees rtl8192cd connects fresh (disconnect() stub workaround)
+  (sleep 2 && reboot) </dev/null >/dev/null 2>&1 &
+  send_json "200 OK" '{"ok":true,"rebooting":true}'
+fi
+
+if [ "$ACTION" = "save_wifi" ]; then
+  [ "$REQUEST_METHOD" = "POST" ] || send_json "405 Method Not Allowed" '{"ok":false,"error":"POST required"}'
+  S5=$(printf '%s' "$BODY" | jsonfilter -e '@.ssid5' 2>/dev/null | tr -d '\r\n')
+  K5=$(printf '%s' "$BODY" | jsonfilter -e '@.key5' 2>/dev/null | tr -d '\r\n')
+  D5=$(printf '%s' "$BODY" | jsonfilter -e '@.dis5' 2>/dev/null)
+  S2=$(printf '%s' "$BODY" | jsonfilter -e '@.ssid2' 2>/dev/null | tr -d '\r\n')
+  K2=$(printf '%s' "$BODY" | jsonfilter -e '@.key2' 2>/dev/null | tr -d '\r\n')
+
+  if [ -z "$S5" ] || [ "${#S5}" -gt 32 ]; then
+    send_json "400 Bad Request" '{"ok":false,"error":"invalid_ssid5"}'
+  fi
+  if [ "${#K5}" -lt 8 ] || [ "${#K5}" -gt 63 ]; then
+    send_json "400 Bad Request" '{"ok":false,"error":"invalid_key5"}'
+  fi
+  if [ -z "$S2" ] || [ "${#S2}" -gt 32 ]; then
+    send_json "400 Bad Request" '{"ok":false,"error":"invalid_ssid2"}'
+  fi
+  if [ "${#K2}" -lt 8 ] || [ "${#K2}" -gt 63 ]; then
+    send_json "400 Bad Request" '{"ok":false,"error":"invalid_key2"}'
+  fi
+
+  OLD_S2=$(uci -q get wireless.default_radio1.ssid)
+  OLD_K2=$(uci -q get wireless.default_radio1.key)
+  CUR_CH2=$(uci -q get wireless.radio1.channel || echo "8")
+
+  uci set wireless.default_radio0.ssid="$S5"
+  uci set wireless.default_radio0.key="$K5"
+  uci set wireless.default_radio0.encryption="psk2"
+  [ "$D5" = "1" ] && uci set wireless.default_radio0.disabled="1" || uci set wireless.default_radio0.disabled="0"
+
+  uci set wireless.radio1.channel="$CUR_CH2"
+  uci set wireless.radio1.htmode="HT20"
+  uci set wireless.default_radio1.ssid="$S2"
+  uci set wireless.default_radio1.key="$K2"
+  uci set wireless.default_radio1.encryption="psk2"
+  uci set wireless.default_radio1.disabled="0"
+  uci commit wireless
+
+  if [ "$S2" != "$OLD_S2" ] || [ "$K2" != "$OLD_K2" ]; then
+    (sleep 2 && reboot) </dev/null >/dev/null 2>&1 &
+    send_json "200 OK" '{"ok":true,"rebooting":true}'
+  else
+    (sleep 1 && wifi reload radio0) </dev/null >/dev/null 2>&1 &
+    send_json "200 OK" '{"ok":true,"rebooting":false}'
+  fi
+fi
+
+if [ "$ACTION" = "reboot" ]; then
+  [ "$REQUEST_METHOD" = "POST" ] || send_json "405 Method Not Allowed" '{"ok":false,"error":"POST required"}'
+  (sleep 2 && reboot) </dev/null >/dev/null 2>&1 &
+  send_json "200 OK" '{"ok":true}'
+fi
+
+send_json "400 Bad Request" '{"ok":false,"error":"unknown_action"}'

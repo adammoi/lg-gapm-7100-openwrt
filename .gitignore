@@ -1,0 +1,18 @@
+# Firmware dumps & EEPROM backups (contain private calibration/MAC/credentials)
+*.bin
+*.BIN
+*.dump
+*.rom
+*.img
+
+# Router secrets & private configs
+wpa_wwan.conf
+shadow
+wireless
+dhcp.leases
+
+# Backups & OS noise
+*.bak
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,8 @@
+* text=auto
+*.sh text eol=lf
+panel-api text eol=lf
+rc.local text eol=lf
+distfeeds.conf text eol=lf
+*.example text eol=lf
+*.html text eol=lf
+*.md text eol=lf

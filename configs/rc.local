@@ -1,0 +1,22 @@
+#!/bin/sh
+# Bootloop-proof WISP 2.4 GHz uplink bootstrap for LG GAPM-7100 (rtl8192cd.ko)
+# Waits for root AP wlan1 to come UP before creating VXD client interface wlan1-7.
+(
+  [ -s /etc/wpa_wwan.conf ] || exit 0
+  n=0
+  while [ "$n" -lt 30 ]; do
+    ip link show wlan1 2>/dev/null | grep -q 'LOWER_UP' && break
+    sleep 2
+    n=$((n + 1))
+  done
+  sleep 4
+  iw phy phy1 interface add wlan1-7 type managed 2>/dev/null
+  iw dev wlan1-7 set type managed 2>/dev/null
+  ip link set wlan1-7 up
+  wpa_supplicant -B -s -D nl80211 -i wlan1-7 -c /etc/wpa_wwan.conf
+  sleep 8
+  if ! ip addr show wlan1-7 | grep -q 'inet '; then
+    udhcpc -b -i wlan1-7 -s /usr/share/udhcpc/default.script
+  fi
+) &
+exit 0

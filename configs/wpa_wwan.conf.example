@@ -1,0 +1,8 @@
+# Copy to /etc/wpa_wwan.conf (chmod 600) or configure directly from the Web Panel.
+# IMPORTANT: Target AP must use WPA2-PSK or Open (no WPA3 / WPA2-WPA3 Mixed).
+# Also lock wireless.radio1.channel to match the target AP channel (1-13) and htmode='HT20'.
+network={
+ ssid="YOUR_UPSTREAM_WIFI_SSID"
+ psk="YOUR_UPSTREAM_WIFI_PASSWORD"
+ key_mgmt=WPA-PSK
+}

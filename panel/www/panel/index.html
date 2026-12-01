@@ -1,0 +1,1537 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LG GAPM-7100 — Panel Router</title>
+<style>
+  :root {
+    --bg: #0f1216;
+    --surface: #161b21;
+    --surface-alt: #1c222a;
+    --border: rgba(255, 255, 255, 0.085);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text: #f2f5f8;
+    --text-2: #9ba6b5;
+    --placeholder: #7e8a9a;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-soft: rgba(37, 99, 235, 0.14);
+    --ok: #10b981;
+    --ok-soft: rgba(16, 185, 129, 0.13);
+    --warn: #f59e0b;
+    --warn-soft: rgba(245, 158, 11, 0.14);
+    --danger: #ef4444;
+    --danger-soft: rgba(239, 68, 68, 0.13);
+    --radius: 10px;
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  ::selection { background: rgba(37, 99, 235, 0.36); color: #fff; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: #2c3440; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3b4656; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    caret-color: #60a5fa;
+  }
+
+  a { color: #93c5fd; text-decoration: none; text-underline-offset: 3px; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+
+  .num { font-variant-numeric: tabular-nums; }
+  .mono { font-family: var(--mono); font-size: 13px; }
+  .hidden { display: none !important; }
+
+  /* Language segmented control */
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    background: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 2px;
+    height: 34px;
+  }
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 0 9px;
+    height: 28px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease;
+  }
+  .lang-btn:hover { color: var(--text); }
+  .lang-btn.active { background: var(--accent); color: #fff; }
+
+  /* Login screen */
+  .login-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .login-box {
+    width: 100%;
+    max-width: 396px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 26px 28px;
+    box-shadow: var(--shadow);
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .brand-left { display: flex; align-items: center; gap: 10px; }
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    color: #60a5fa;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .login-box h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  .login-sub {
+    margin: 0 0 20px;
+    color: var(--text-2);
+    font-size: 14px;
+  }
+
+  /* App shell */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(15, 18, 22, 0.94);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .top-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .top-title { font-size: 16px; font-weight: 650; letter-spacing: -0.015em; margin: 0; }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 550;
+    background: var(--ok-soft);
+    color: #6ee7b7;
+    border: 1px solid rgba(16, 185, 129, 0.25);
+  }
+  .status-pill.offline {
+    background: var(--danger-soft);
+    color: #fca5a5;
+    border-color: rgba(239, 68, 68, 0.25);
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .status-pill.live .dot { animation: pulse 2.2s ease-out infinite; }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+    70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .status-pill.live .dot { animation: none; }
+  }
+
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .container {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 24px 20px 56px;
+  }
+
+  /* Summary telemetry strip */
+  .telemetry {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .t-cell {
+    padding: 16px 18px;
+    border-right: 1px solid var(--border);
+  }
+  .t-cell:last-child { border-right: none; }
+  .t-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-2);
+    font-size: 12.5px;
+    margin-bottom: 6px;
+  }
+  .t-val {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .t-sub {
+    margin-top: 3px;
+    font-size: 12.5px;
+    color: var(--text-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Main two-column layout */
+  .grid-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+  }
+  .panel + .panel { margin-top: 20px; }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .panel-head h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel-note {
+    margin: 0 0 16px;
+    color: var(--text-2);
+    font-size: 13.5px;
+  }
+
+  /* Scan results list */
+  .scan-list {
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .scan-item {
+    width: 100%;
+    text-align: left;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 120ms ease;
+  }
+  .scan-item:last-child { border-bottom: none; }
+  .scan-item:hover { background: rgba(255, 255, 255, 0.045); }
+  .scan-item.selected { background: var(--accent-soft); }
+  .scan-main { min-width: 0; }
+  .scan-ssid {
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .scan-meta {
+    font-size: 12px;
+    color: var(--text-2);
+    margin-top: 2px;
+  }
+  .scan-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  /* Form controls */
+  .wifi-group {
+    padding-top: 16px;
+    margin-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .wifi-group:first-of-type {
+    padding-top: 0;
+    margin-top: 0;
+    border-top: none;
+  }
+  .wifi-group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .band-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+  .band-badge {
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: var(--accent-soft);
+    color: #93c5fd;
+  }
+  .band-badge.b24 {
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--text-2);
+  }
+  .band-badge.warn {
+    background: var(--warn-soft);
+    color: #fcd34d;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .field-row-ch {
+    display: grid;
+    grid-template-columns: 1fr 96px;
+    gap: 12px;
+  }
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    color: var(--text-2);
+    margin-bottom: 5px;
+  }
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  input[type="text"],
+  input[type="password"],
+  input[type="number"] {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    transition: border-color 140ms ease;
+  }
+  input::placeholder { color: var(--placeholder); }
+  input:focus { outline: none; border-color: #3b82f6; }
+  input:disabled { opacity: 0.45; cursor: not-allowed; }
+  .input-wrap.has-btn input { padding-right: 38px; }
+  .eye-btn {
+    position: absolute;
+    right: 6px;
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    border-radius: 6px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .eye-btn:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+
+  /* Switch toggle */
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-2);
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle input {
+    appearance: none;
+    width: 36px;
+    height: 20px;
+    border-radius: 999px;
+    background: #2b3340;
+    border: 1px solid var(--border-strong);
+    position: relative;
+    cursor: pointer;
+    transition: background 150ms ease;
+    flex-shrink: 0;
+  }
+  .toggle input::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #d1d5db;
+    transition: transform 150ms ease, background 150ms ease;
+  }
+  .toggle input:checked { background: var(--accent); border-color: var(--accent); }
+  .toggle input:checked::after { transform: translateX(16px); background: #fff; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-alt);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 550;
+    cursor: pointer;
+    transition: background 140ms ease, border-color 140ms ease;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn:hover { background: #242c37; text-decoration: none; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-danger {
+    background: var(--danger-soft);
+    border-color: rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+  }
+  .btn-danger:hover { background: rgba(239, 68, 68, 0.22); }
+  .btn-block { width: 100%; height: 40px; }
+
+  .form-footer {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .hint { font-size: 12.5px; color: var(--text-2); }
+
+  /* Clients table */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th {
+    text-align: left;
+    font-weight: 550;
+    color: var(--text-2);
+    font-size: 12px;
+    padding: 0 8px 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 10px 8px 10px 0;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  .dev-name { font-weight: 550; color: var(--text); }
+  .dev-mac { font-size: 12px; color: var(--text-2); }
+  .pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .pill-5g { background: var(--accent-soft); color: #93c5fd; }
+  .pill-24 { background: var(--ok-soft); color: #6ee7b7; }
+  .pill-lan { background: rgba(255,255,255,0.08); color: var(--text-2); }
+
+  .empty-state {
+    padding: 22px 12px;
+    text-align: center;
+    color: var(--text-2);
+    font-size: 13.5px;
+  }
+
+  /* System controls */
+  .sys-list { display: flex; flex-direction: column; gap: 12px; }
+  .sys-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .sys-row-info strong { display: block; font-size: 14px; font-weight: 600; }
+  .sys-row-info span { font-size: 12.5px; color: var(--text-2); }
+  .confirm-inline { display: inline-flex; align-items: center; gap: 8px; }
+
+  /* Alerts & toast */
+  .alert {
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 14px;
+    border: 1px solid transparent;
+  }
+  .alert-err { background: var(--danger-soft); border-color: rgba(239, 68, 68, 0.3); color: #fecaca; }
+  .alert-warn { background: var(--warn-soft); border-color: rgba(245, 158, 11, 0.32); color: #fde68a; }
+
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 50;
+    max-width: 390px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 12px 16px;
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    font-size: 13.5px;
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity 180ms ease-out, transform 180ms ease-out;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .toast.ok { border-color: rgba(16, 185, 129, 0.45); }
+  .toast.err { border-color: rgba(239, 68, 68, 0.45); }
+
+  @media (max-width: 860px) {
+    .telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .t-cell:nth-child(2) { border-right: none; }
+    .t-cell:nth-child(1), .t-cell:nth-child(2) { border-bottom: 1px solid var(--border); }
+    .grid-main { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .field-row, .field-row-ch { grid-template-columns: 1fr; }
+    .topbar-inner { padding: 10px 14px; }
+    .container { padding: 16px 14px 48px; }
+    .panel { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN VIEW -->
+<div id="loginView" class="login-wrap">
+  <form id="loginForm" class="login-box" autocomplete="on">
+    <div class="brand-row">
+      <div class="brand-left">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+            <circle cx="12" cy="20" r="1"/>
+          </svg>
+        </div>
+        <h1>LG GAPM-7100</h1>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn" data-lang="id">ID</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+    <p class="login-sub" data-i18n="loginSub"></p>
+    <div id="loginErr" class="alert alert-err hidden"></div>
+    <div class="field">
+      <label for="loginPw" data-i18n="routerPw"></label>
+      <div class="input-wrap has-btn">
+        <input id="loginPw" type="password" data-i18n-ph="enterPw" required autofocus autocomplete="current-password">
+        <button type="button" class="eye-btn" data-toggle="loginPw" aria-label="Toggle password">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+    <button id="loginBtn" type="submit" class="btn btn-primary btn-block" data-i18n="signIn"></button>
+    <div style="margin-top:16px;text-align:center;font-size:13px;color:var(--text-2);">
+      <span data-i18n="needAdvanced"></span> <a href="/cgi-bin/luci" data-i18n="openLuciArgon"></a>
+    </div>
+  </form>
+</div>
+
+<!-- DASHBOARD VIEW -->
+<div id="appView" class="hidden">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="top-left">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+            <circle cx="12" cy="20" r="1"/>
+          </svg>
+        </div>
+        <h1 class="top-title">LG GAPM-7100</h1>
+        <span id="uplinkBadge" class="status-pill live num"><span class="dot"></span><span id="uplinkBadgeTxt">...</span></span>
+      </div>
+      <div class="top-actions">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang="id">ID</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <button id="refreshBtn" type="button" class="btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+          <span data-i18n="refresh"></span>
+        </button>
+        <a href="/cgi-bin/luci" class="btn" data-i18n="fullLuci"></a>
+        <button id="logoutBtn" type="button" class="btn" data-i18n="signOut"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="connErr" class="alert alert-err hidden"></div>
+
+    <!-- Telemetry Strip -->
+    <section class="telemetry" aria-label="Router telemetry">
+      <div class="t-cell">
+        <div class="t-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
+          <span data-i18n="tUplinkLbl"></span>
+        </div>
+        <div id="tUplink" class="t-val">—</div>
+        <div id="tUplinkSub" class="t-sub num">—</div>
+      </div>
+      <div class="t-cell">
+        <div class="t-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+          <span data-i18n="tTrafficLbl"></span>
+        </div>
+        <div id="tSpeed" class="t-val num">—</div>
+        <div id="tTotal" class="t-sub num">—</div>
+      </div>
+      <div class="t-cell">
+        <div class="t-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>
+          <span data-i18n="tMemLbl"></span>
+        </div>
+        <div id="tMem" class="t-val num">—</div>
+        <div id="tStor" class="t-sub num">—</div>
+      </div>
+      <div class="t-cell">
+        <div class="t-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span data-i18n="tUptimeLbl"></span>
+        </div>
+        <div id="tUptime" class="t-val num">—</div>
+        <div id="tLanIp" class="t-sub mono">—</div>
+      </div>
+    </section>
+
+    <div class="grid-main">
+      <!-- Left Column: Uplink Switcher + Local Wi-Fi APs -->
+      <div>
+        <!-- Uplink Wi-Fi Switcher -->
+        <section class="panel" aria-labelledby="uplinkHeading">
+          <div class="panel-head">
+            <h2 id="uplinkHeading">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h6"/><path d="M22 12h-6"/><path d="M12 2v6"/><path d="M12 22v-6"/><circle cx="12" cy="12" r="4"/></svg>
+              <span data-i18n="uplinkHeading"></span>
+            </h2>
+            <button id="scanBtn" type="button" class="btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <span id="scanBtnTxt" data-i18n="scanWifi"></span>
+            </button>
+          </div>
+          <p class="panel-note" data-i18n="uplinkNote"></p>
+
+          <div id="wpa3Warn" class="alert alert-warn hidden" data-i18n="wpa3Warn"></div>
+          <div id="scanBox" class="scan-list hidden"></div>
+
+          <form id="uplinkForm">
+            <div class="field-row-ch">
+              <div class="field">
+                <label for="upSsid" data-i18n="targetSsid"></label>
+                <input id="upSsid" type="text" maxlength="32" required data-i18n-ph="targetSsidPh">
+              </div>
+              <div class="field">
+                <label for="upCh" data-i18n="channelLbl"></label>
+                <input id="upCh" type="number" min="1" max="13" required value="8">
+              </div>
+            </div>
+
+            <div class="field">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+                <label for="upPass" style="margin:0;" data-i18n="targetPw"></label>
+                <label class="toggle">
+                  <input id="upOpen" type="checkbox">
+                  <span data-i18n="noPassword"></span>
+                </label>
+              </div>
+              <div class="input-wrap has-btn">
+                <input id="upPass" type="password" minlength="8" maxlength="63" data-i18n-ph="min8Ph">
+                <button type="button" class="eye-btn" data-toggle="upPass" aria-label="Toggle uplink password">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <span class="hint" data-i18n="uplinkRebootHint"></span>
+              <button id="saveUplinkBtn" type="submit" class="btn btn-primary" data-i18n="saveConnect"></button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Local Wi-Fi Broadcast Settings -->
+        <section class="panel" aria-labelledby="wifiHeading">
+          <div class="panel-head">
+            <h2 id="wifiHeading">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/></svg>
+              <span data-i18n="wifiHeading"></span>
+            </h2>
+          </div>
+          <p class="panel-note" data-i18n="wifiNote"></p>
+
+          <form id="wifiForm">
+            <div class="wifi-group">
+              <div class="wifi-group-head">
+                <div class="band-tag">
+                  <span>Wi-Fi 5 GHz</span>
+                  <span class="band-badge"><span data-i18n="primaryTag"></span> · Ch <span id="ch5" class="num">44</span></span>
+                </div>
+                <label class="toggle">
+                  <input id="en5" type="checkbox" checked>
+                  <span data-i18n="enabledLbl"></span>
+                </label>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="ssid5" data-i18n="wifiName"></label>
+                  <input id="ssid5" type="text" maxlength="32" required placeholder="LG7100_5G">
+                </div>
+                <div class="field">
+                  <label for="key5" data-i18n="wifiPw"></label>
+                  <div class="input-wrap has-btn">
+                    <input id="key5" type="password" minlength="8" maxlength="63" required data-i18n-ph="min8Ph">
+                    <button type="button" class="eye-btn" data-toggle="key5" aria-label="Toggle 5 GHz password">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="wifi-group">
+              <div class="wifi-group-head">
+                <div class="band-tag">
+                  <span>Wi-Fi 2.4 GHz</span>
+                  <span class="band-badge b24">Ch <span id="ch2" class="num">8</span> · <span data-i18n="syncedUplink"></span></span>
+                </div>
+                <span class="hint" data-i18n="requiredUplink"></span>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="ssid2" data-i18n="wifiName"></label>
+                  <input id="ssid2" type="text" maxlength="32" required placeholder="LG7100_2.4G">
+                </div>
+                <div class="field">
+                  <label for="key2" data-i18n="wifiPw"></label>
+                  <div class="input-wrap has-btn">
+                    <input id="key2" type="password" minlength="8" maxlength="63" required data-i18n-ph="min8Ph">
+                    <button type="button" class="eye-btn" data-toggle="key2" aria-label="Toggle 2.4 GHz password">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <span class="hint" data-i18n="wifi24RebootHint"></span>
+              <button id="saveWifiBtn" type="submit" class="btn btn-primary" data-i18n="saveWifi"></button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <!-- Right Column: Connected Devices + System -->
+      <div>
+        <section class="panel" aria-labelledby="devHeading">
+          <div class="panel-head">
+            <h2 id="devHeading">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+              <span data-i18n="clientsHeading"></span>
+            </h2>
+            <span id="clientCount" class="hint num">0</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="colDevice"></th>
+                  <th data-i18n="colIp"></th>
+                  <th data-i18n="colBand"></th>
+                  <th data-i18n="colSignal"></th>
+                </tr>
+              </thead>
+              <tbody id="clientsBody">
+                <tr><td colspan="4" class="empty-state" data-i18n="loadingClients"></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="sysHeading">
+          <div class="panel-head">
+            <h2 id="sysHeading">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span data-i18n="sysHeading"></span>
+            </h2>
+          </div>
+          <div class="sys-list">
+            <div class="sys-row">
+              <div class="sys-row-info">
+                <strong data-i18n="restartTitle"></strong>
+                <span data-i18n="restartDesc"></span>
+              </div>
+              <div id="rebootArea"></div>
+            </div>
+            <div class="sys-row" style="padding-top:12px;border-top:1px solid var(--border);">
+              <div class="sys-row-info">
+                <strong data-i18n="advTitle"></strong>
+                <span data-i18n="advDesc"></span>
+              </div>
+              <a href="/cgi-bin/luci" class="btn" data-i18n="openLuci"></a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const API = '/cgi-bin/panel-api';
+  const $ = (id) => document.getElementById(id);
+
+  const I18N = {
+    id: {
+      pageTitle: 'LG GAPM-7100 — Panel Router',
+      loginSub: 'Masukkan password router (root) untuk membuka panel pengaturan sederhana.',
+      routerPw: 'Password Router',
+      enterPw: 'Masukkan password',
+      signIn: 'Masuk ke Panel',
+      checking: 'Memeriksa...',
+      needAdvanced: 'Perlu pengaturan lanjutan?',
+      openLuciArgon: 'Buka LuCI (Argon)',
+      refresh: 'Segarkan',
+      fullLuci: 'LuCI Lengkap',
+      signOut: 'Keluar',
+      tUplinkLbl: 'Sumber Internet (Uplink)',
+      tTrafficLbl: 'Trafik Saat Ini',
+      tMemLbl: 'Memori & Penyimpanan',
+      tUptimeLbl: 'Waktu Nyala',
+      uplinkHeading: 'Uplink Wi-Fi (Client 2.4 GHz)',
+      scanWifi: 'Pindai Wi-Fi',
+      scanning: 'Memindai...',
+      uplinkNote: 'Pilih jaringan Wi-Fi 2.4 GHz sebagai sumber internet. Channel radio 2.4 GHz akan menyesuaikan otomatis.',
+      wpa3Warn: 'Wi-Fi ini memakai WPA3/SAE. Driver Realtek hanya kompatibel dengan WPA2-PSK atau Open — ubah enkripsi di router utama ke WPA2-PSK jika gagal terhubung.',
+      targetSsid: 'Nama Wi-Fi Target (SSID)',
+      targetSsidPh: 'Klik Pindai Wi-Fi atau ketik nama',
+      channelLbl: 'Channel',
+      targetPw: 'Password Wi-Fi Target',
+      noPassword: 'Tanpa password',
+      min8Ph: 'Minimal 8 karakter',
+      uplinkRebootHint: 'Router akan restart otomatis (~1 menit) saat ganti uplink.',
+      saveConnect: 'Simpan & Sambungkan',
+      saving: 'Menyimpan...',
+      wifiHeading: 'Wi-Fi Pancaran Router Ini',
+      wifiNote: 'Gunakan 5 GHz untuk kecepatan maksimal. Jaringan 2.4 GHz berbagi radio dengan jalur uplink.',
+      primaryTag: 'Utama',
+      enabledLbl: 'Aktif',
+      wifiName: 'Nama Wi-Fi (SSID)',
+      wifiPw: 'Password (WPA2)',
+      syncedUplink: 'Ikut Uplink',
+      requiredUplink: 'Wajib aktif untuk uplink',
+      wifi24RebootHint: 'Mengubah Wi-Fi 2.4 GHz akan merestart router (~1 menit).',
+      saveWifi: 'Simpan Wi-Fi',
+      clientsHeading: 'Perangkat Tersambung',
+      colDevice: 'Perangkat',
+      colIp: 'Alamat IP',
+      colBand: 'Jalur',
+      colSignal: 'Sinyal',
+      loadingClients: 'Memuat daftar perangkat...',
+      noClients: 'Belum ada perangkat aktif yang terdeteksi.',
+      unnamedDevice: 'Perangkat Tanpa Nama',
+      wired: 'Kabel',
+      sysHeading: 'Kontrol Sistem',
+      restartTitle: 'Restart Router',
+      restartDesc: 'Muat ulang sistem dan sambungkan ulang uplink (~1 menit).',
+      restartBtn: 'Restart',
+      cancel: 'Batal',
+      confirmRestart: 'Ya, Restart',
+      restarting: 'Merestart...',
+      advTitle: 'Mode Lanjutan (LuCI Argon)',
+      advDesc: 'Pengaturan firewall, DHCP, paket opkg, dan warna tema Argon.',
+      openLuci: 'Buka LuCI',
+      online: 'Online',
+      uplinkDown: 'Uplink Terputus',
+      notConnected: 'Tidak terhubung',
+      waitingIp: 'Menunggu IP',
+      calculating: 'Menghitung...',
+      storFree: (f, t) => `Storage bebas ${f} MB (${t} MB)`,
+      devCount: (n) => `${n} perangkat`,
+      totalTraffic: (r, t) => `Total ↓ ${r} · ↑ ${t}`,
+      uptimeD: (d, h, m) => `${d}h ${h}j ${m}m`,
+      uptimeH: (h, m) => `${h} jam ${m} mnt`,
+      uptimeM: (m) => `${m} menit`,
+      noScanFound: 'Tidak ada jaringan Wi-Fi 2.4 GHz ditemukan di sekitar.',
+      scanOk: (n) => `Ditemukan ${n} jaringan Wi-Fi 2.4 GHz. Klik untuk memilih.`,
+      scanFail: 'Gagal memindai Wi-Fi sekitar.',
+      openNet: 'Terbuka',
+      currentTag: 'Saat ini',
+      refreshed: 'Status diperbarui.',
+      wifiSavedFast: 'Pengaturan Wi-Fi 5 GHz disimpan dan langsung diterapkan.',
+      wifiSavedReboot: 'Wi-Fi 2.4 GHz diubah — router restart otomatis (~1 menit).',
+      uplinkSavedReboot: 'Uplink baru disimpan — router restart otomatis (~1 menit) untuk menyambungkan.',
+      rebootSent: 'Router sedang restart. Tunggu sekitar 1 menit lalu segarkan halaman.',
+      connLost: 'Koneksi ke router terganggu — memastikan router masih menyala...',
+      routerUnreachable: 'Router tidak dapat dijangkau.',
+      errMap: {
+        empty_password: 'Password wajib diisi.',
+        wrong_password: 'Password salah.',
+        unauthorized: 'Silakan login terlebih dahulu.',
+        session_expired: 'Sesi berakhir, silakan login ulang.',
+        invalid_uplink_ssid: 'Nama Wi-Fi target harus 1–32 karakter.',
+        invalid_channel: 'Channel harus antara 1 sampai 13.',
+        invalid_uplink_password: 'Password Wi-Fi target minimal 8 karakter.',
+        invalid_ssid5: 'Nama Wi-Fi 5 GHz harus 1–32 karakter.',
+        invalid_key5: 'Password Wi-Fi 5 GHz minimal 8 karakter.',
+        invalid_ssid2: 'Nama Wi-Fi 2.4 GHz harus 1–32 karakter.',
+        invalid_key2: 'Password Wi-Fi 2.4 GHz minimal 8 karakter.'
+      }
+    },
+    en: {
+      pageTitle: 'LG GAPM-7100 — Router Panel',
+      loginSub: 'Enter your router (root) password to open the simple control panel.',
+      routerPw: 'Router Password',
+      enterPw: 'Enter password',
+      signIn: 'Sign In',
+      checking: 'Signing in...',
+      needAdvanced: 'Need advanced settings?',
+      openLuciArgon: 'Open LuCI (Argon)',
+      refresh: 'Refresh',
+      fullLuci: 'Full LuCI',
+      signOut: 'Sign Out',
+      tUplinkLbl: 'Internet Uplink',
+      tTrafficLbl: 'Live Traffic',
+      tMemLbl: 'Memory & Storage',
+      tUptimeLbl: 'Uptime',
+      uplinkHeading: 'Uplink Wi-Fi (2.4 GHz Client)',
+      scanWifi: 'Scan Wi-Fi',
+      scanning: 'Scanning...',
+      uplinkNote: 'Pick a nearby 2.4 GHz Wi-Fi network as your internet uplink. The 2.4 GHz radio channel locks automatically to match.',
+      wpa3Warn: 'This network uses WPA3/SAE. The Realtek driver only supports WPA2-PSK or Open — switch the upstream router to WPA2-PSK if connection fails.',
+      targetSsid: 'Target Wi-Fi Name (SSID)',
+      targetSsidPh: 'Click Scan Wi-Fi or type SSID',
+      channelLbl: 'Channel',
+      targetPw: 'Target Wi-Fi Password',
+      noPassword: 'Open (no password)',
+      min8Ph: 'Minimum 8 characters',
+      uplinkRebootHint: 'Router restarts automatically (~1 min) when changing uplink.',
+      saveConnect: 'Save & Connect',
+      saving: 'Saving...',
+      wifiHeading: 'Local Wi-Fi Networks',
+      wifiNote: 'Use 5 GHz for maximum throughput. The 2.4 GHz network shares radio airtime with the uplink.',
+      primaryTag: 'Primary',
+      enabledLbl: 'Enabled',
+      wifiName: 'Wi-Fi Name (SSID)',
+      wifiPw: 'Password (WPA2)',
+      syncedUplink: 'Matches Uplink',
+      requiredUplink: 'Required for uplink',
+      wifi24RebootHint: 'Changing 2.4 GHz Wi-Fi restarts the router (~1 min).',
+      saveWifi: 'Save Wi-Fi',
+      clientsHeading: 'Connected Devices',
+      colDevice: 'Device',
+      colIp: 'IP Address',
+      colBand: 'Band',
+      colSignal: 'Signal',
+      loadingClients: 'Loading connected devices...',
+      noClients: 'No active devices detected yet.',
+      unnamedDevice: 'Unnamed Device',
+      wired: 'Wired',
+      sysHeading: 'System Controls',
+      restartTitle: 'Restart Router',
+      restartDesc: 'Reboot system and reconnect uplink cleanly (~1 min).',
+      restartBtn: 'Restart',
+      cancel: 'Cancel',
+      confirmRestart: 'Confirm Restart',
+      restarting: 'Restarting...',
+      advTitle: 'Advanced Mode (LuCI Argon)',
+      advDesc: 'Firewall, DHCP, opkg packages, and Argon theme customization.',
+      openLuci: 'Open LuCI',
+      online: 'Online',
+      uplinkDown: 'Uplink Offline',
+      notConnected: 'Not connected',
+      waitingIp: 'Waiting for IP',
+      calculating: 'Measuring...',
+      storFree: (f, t) => `${f} MB free storage (${t} MB)`,
+      devCount: (n) => `${n} ${n === 1 ? 'device' : 'devices'}`,
+      totalTraffic: (r, t) => `Total ↓ ${r} · ↑ ${t}`,
+      uptimeD: (d, h, m) => `${d}d ${h}h ${m}m`,
+      uptimeH: (h, m) => `${h}h ${m}m`,
+      uptimeM: (m) => `${m} min`,
+      noScanFound: 'No nearby 2.4 GHz Wi-Fi networks found.',
+      scanOk: (n) => `Found ${n} nearby 2.4 GHz networks. Click one to select.`,
+      scanFail: 'Failed to scan nearby Wi-Fi networks.',
+      openNet: 'Open',
+      currentTag: 'Current',
+      refreshed: 'Status refreshed.',
+      wifiSavedFast: '5 GHz Wi-Fi settings saved and applied.',
+      wifiSavedReboot: '2.4 GHz Wi-Fi updated — router is restarting (~1 min).',
+      uplinkSavedReboot: 'New uplink saved — router is restarting (~1 min) to connect.',
+      rebootSent: 'Router is restarting. Wait ~1 minute then refresh.',
+      connLost: 'Connection to router interrupted — checking if it is still online...',
+      routerUnreachable: 'Cannot reach router.',
+      errMap: {
+        empty_password: 'Password is required.',
+        wrong_password: 'Incorrect password.',
+        unauthorized: 'Please sign in first.',
+        session_expired: 'Session expired. Please sign in again.',
+        invalid_uplink_ssid: 'Target SSID must be 1–32 characters.',
+        invalid_channel: 'Channel must be between 1 and 13.',
+        invalid_uplink_password: 'Target password must be at least 8 characters.',
+        invalid_ssid5: '5 GHz SSID must be 1–32 characters.',
+        invalid_key5: '5 GHz password must be at least 8 characters.',
+        invalid_ssid2: '2.4 GHz SSID must be 1–32 characters.',
+        invalid_key2: '2.4 GHz password must be at least 8 characters.'
+      }
+    }
+  };
+
+  let lang = localStorage.getItem('lg_panel_lang') === 'en' ? 'en' : 'id';
+  let loggedIn = false;
+  let pollTimer = null;
+  let lastNet = null;
+  let lastData = null;
+  let lastScan = null;
+  let selectedBssid = '';
+  let wifiLoaded = false;
+  let uplinkLoaded = false;
+  let toastTimer = null;
+
+  const t = (key) => I18N[lang][key];
+  const errText = (code, fallback) => (I18N[lang].errMap[code] || fallback || code);
+
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.title = t('pageTitle');
+    document.querySelectorAll('.lang-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.lang === lang);
+    });
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const val = t(el.dataset.i18n);
+      if (typeof val === 'string') el.textContent = val;
+    });
+    document.querySelectorAll('[data-i18n-ph]').forEach((el) => {
+      const val = t(el.dataset.i18nPh);
+      if (typeof val === 'string') el.placeholder = val;
+    });
+    renderRebootDefault();
+    if (lastData) renderStatus(lastData);
+    if (lastScan) renderScanList(lastScan);
+  }
+
+  document.querySelectorAll('.lang-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      lang = btn.dataset.lang;
+      localStorage.setItem('lg_panel_lang', lang);
+      applyLang();
+    });
+  });
+
+  function showToast(msg, kind = 'ok') {
+    const el = $('toast');
+    el.textContent = msg;
+    el.className = 'toast show ' + kind;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 4500);
+  }
+
+  function fmtBytes(b) {
+    if (!b || b < 1024) return (b || 0) + ' B';
+    const u = ['KB', 'MB', 'GB', 'TB'];
+    let i = -1, v = b;
+    while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+    return v.toFixed(v >= 100 ? 0 : 1) + ' ' + u[i];
+  }
+
+  function fmtRate(bps) {
+    if (bps < 0 || !isFinite(bps)) return '0 KB/s';
+    if (bps >= 1024 * 1024) return (bps / (1024 * 1024)).toFixed(1) + ' MB/s';
+    return (bps / 1024).toFixed(0) + ' KB/s';
+  }
+
+  function fmtUptime(sec) {
+    const d = Math.floor(sec / 86400);
+    const h = Math.floor((sec % 86400) / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    if (d > 0) return t('uptimeD')(d, h, m);
+    if (h > 0) return t('uptimeH')(h, m);
+    return t('uptimeM')(m);
+  }
+
+  function escHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  async function api(action, opts = {}) {
+    const qs = opts.qs ? `&${opts.qs}` : '';
+    const headers = { 'Accept': 'application/json' };
+    if (opts.body) headers['Content-Type'] = 'application/json';
+    const res = await fetch(`${API}?action=${action}${qs}`, {
+      method: opts.method || (opts.body ? 'POST' : 'GET'),
+      headers,
+      credentials: 'same-origin',
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+      cache: 'no-store'
+    });
+    const data = await res.json().catch(() => ({ ok: false, error: 'invalid_response' }));
+    if (res.status === 401 && action !== 'login') {
+      logoutLocal(opts.silentAuth ? '' : errText('session_expired'));
+      throw new Error(data.error || 'unauthorized');
+    }
+    return data;
+  }
+
+  function showLogin(errMsg) {
+    clearInterval(pollTimer);
+    loggedIn = false;
+    $('appView').classList.add('hidden');
+    $('loginView').classList.remove('hidden');
+    if (errMsg) {
+      $('loginErr').textContent = errMsg;
+      $('loginErr').classList.remove('hidden');
+    } else {
+      $('loginErr').classList.add('hidden');
+    }
+    $('loginPw').focus();
+  }
+
+  function logoutLocal(msg) {
+    loggedIn = false;
+    wifiLoaded = false;
+    uplinkLoaded = false;
+    lastNet = null;
+    lastData = null;
+    showLogin(msg);
+  }
+
+  function syncOpenToggle() {
+    const isOpen = $('upOpen').checked;
+    $('upPass').disabled = isOpen;
+    $('upPass').required = !isOpen;
+    if (isOpen) $('upPass').value = '';
+  }
+  $('upOpen').addEventListener('change', syncOpenToggle);
+
+  function renderScanList(nets) {
+    lastScan = nets;
+    const box = $('scanBox');
+    box.classList.remove('hidden');
+    if (!nets || nets.length === 0) {
+      box.innerHTML = `<div class="empty-state">${escHtml(t('noScanFound'))}</div>`;
+      return;
+    }
+    const curSsid = lastData?.uplink?.cfg_ssid || '';
+    const sorted = [...nets].sort((a, b) => (b.signal || -99) - (a.signal || -99));
+    box.innerHTML = sorted.map((n, idx) => {
+      const sel = selectedBssid === n.bssid ? ' selected' : '';
+      const isCur = curSsid && n.ssid === curSsid;
+      const encBadge = n.open
+        ? `<span class="band-badge b24">${escHtml(t('openNet'))}</span>`
+        : (n.wpa3 ? `<span class="band-badge warn">WPA3</span>` : `<span class="band-badge b24">WPA2</span>`);
+      const curBadge = isCur ? `<span class="band-badge">${escHtml(t('currentTag'))}</span>` : '';
+      return `<button type="button" class="scan-item${sel}" data-idx="${idx}">
+        <div class="scan-main">
+          <div class="scan-ssid">${escHtml(n.ssid)}</div>
+          <div class="scan-meta num">Ch ${n.channel} · ${escHtml(n.enc || 'WPA2')}</div>
+        </div>
+        <div class="scan-right">
+          ${curBadge}
+          ${encBadge}
+          <span class="mono num" style="color:var(--text-2);min-width:54px;text-align:right;">${n.signal} dBm</span>
+        </div>
+      </button>`;
+    }).join('');
+
+    box.querySelectorAll('.scan-item').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const n = sorted[Number(btn.dataset.idx)];
+        selectedBssid = n.bssid;
+        $('upSsid').value = n.ssid;
+        $('upCh').value = n.channel;
+        $('upOpen').checked = !!n.open;
+        syncOpenToggle();
+        $('wpa3Warn').classList.toggle('hidden', !n.wpa3);
+        renderScanList(nets);
+        if (!n.open) $('upPass').focus();
+      });
+    });
+  }
+
+  function renderStatus(d) {
+    lastData = d;
+    $('connErr').classList.add('hidden');
+    const up = d.uplink || {};
+    const sys = d.system || {};
+
+    const badge = $('uplinkBadge');
+    const bTxt = $('uplinkBadgeTxt');
+    if (up.connected && up.ip) {
+      badge.className = 'status-pill live num';
+      bTxt.textContent = up.ping_ms ? `${t('online')} · ${Math.round(parseFloat(up.ping_ms))} ms` : t('online');
+    } else {
+      badge.className = 'status-pill offline';
+      bTxt.textContent = t('uplinkDown');
+    }
+
+    $('tUplink').textContent = up.connected ? (up.ssid || t('online')) : t('notConnected');
+    const sigPart = up.signal ? `${up.signal} dBm` : '';
+    const ipPart = up.ip || t('waitingIp');
+    $('tUplinkSub').textContent = sigPart ? `${sigPart} · ${ipPart}` : ipPart;
+
+    const now = Date.now();
+    if (lastNet && now > lastNet.t && lastNet.rx <= (up.rx_bytes || 0)) {
+      const dt = (now - lastNet.t) / 1000;
+      const rxR = Math.max(0, (up.rx_bytes - lastNet.rx) / dt);
+      const txR = Math.max(0, (up.tx_bytes - lastNet.tx) / dt);
+      $('tSpeed').textContent = `↓ ${fmtRate(rxR)} · ↑ ${fmtRate(txR)}`;
+    } else if (!lastNet) {
+      $('tSpeed').textContent = t('calculating');
+    }
+    lastNet = { t: now, rx: up.rx_bytes || 0, tx: up.tx_bytes || 0 };
+    $('tTotal').textContent = t('totalTraffic')(fmtBytes(up.rx_bytes), fmtBytes(up.tx_bytes));
+
+    $('tMem').textContent = `${sys.mem_used} / ${sys.mem_total} MB`;
+    $('tStor').textContent = t('storFree')(sys.stor_free, sys.stor_total);
+
+    $('tUptime').textContent = fmtUptime(sys.uptime || 0);
+    $('tLanIp').textContent = `${sys.lan_ip || '192.168.10.1'} · ${sys.fw || 'OpenWrt'}`;
+
+    if (!uplinkLoaded && up) {
+      $('upSsid').value = up.cfg_ssid || up.ssid || '';
+      $('upCh').value = up.cfg_channel || '8';
+      $('upOpen').checked = up.cfg_open === '1';
+      syncOpenToggle();
+      uplinkLoaded = true;
+    }
+
+    if (!wifiLoaded && d.wifi) {
+      $('ssid5').value = d.wifi.g5.ssid || '';
+      $('key5').value = d.wifi.g5.key || '';
+      $('en5').checked = d.wifi.g5.disabled !== '1';
+      $('ch5').textContent = d.wifi.g5.channel || '44';
+
+      $('ssid2').value = d.wifi.g2.ssid || '';
+      $('key2').value = d.wifi.g2.key || '';
+      $('ch2').textContent = d.wifi.g2.channel || '8';
+      wifiLoaded = true;
+    }
+
+    const list = d.clients || [];
+    $('clientCount').textContent = t('devCount')(list.length);
+    const body = $('clientsBody');
+    if (list.length === 0) {
+      body.innerHTML = `<tr><td colspan="4" class="empty-state">${escHtml(t('noClients'))}</td></tr>`;
+    } else {
+      body.innerHTML = list.map((c) => {
+        const cls = c.band === '5 GHz' ? 'pill-5g' : (c.band === '2.4 GHz' ? 'pill-24' : 'pill-lan');
+        const sig = c.signal ? `${escHtml(c.signal)} dBm` : escHtml(t('wired'));
+        return `<tr>
+          <td><div class="dev-name">${escHtml(c.name || t('unnamedDevice'))}</div><div class="dev-mac mono">${escHtml(c.mac)}</div></td>
+          <td class="mono num">${escHtml(c.ip)}</td>
+          <td><span class="pill ${cls}">${escHtml(c.band)}</span></td>
+          <td class="num" style="color:var(--text-2)">${sig}</td>
+        </tr>`;
+      }).join('');
+    }
+  }
+
+  async function loadStatus(withPing = false, silentAuth = false) {
+    try {
+      const d = await api('status', { qs: withPing ? 'ping=1' : '', silentAuth });
+      if (d.ok) {
+        if (!loggedIn) {
+          loggedIn = true;
+          $('loginView').classList.add('hidden');
+          $('appView').classList.remove('hidden');
+        }
+        renderStatus(d);
+        return true;
+      }
+    } catch (_) {
+      if (loggedIn) {
+        $('connErr').textContent = t('connLost');
+        $('connErr').classList.remove('hidden');
+      }
+    }
+    return false;
+  }
+
+  function startPolling() {
+    clearInterval(pollTimer);
+    let ticks = 0;
+    pollTimer = setInterval(() => {
+      ticks++;
+      loadStatus(ticks % 3 === 0);
+    }, 5000);
+  }
+
+  function enterApp() {
+    loggedIn = true;
+    $('loginView').classList.add('hidden');
+    $('appView').classList.remove('hidden');
+    loadStatus(true);
+    startPolling();
+  }
+
+  document.querySelectorAll('[data-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const inp = $(btn.dataset.toggle);
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+  });
+
+  // Login
+  $('loginForm').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const btn = $('loginBtn');
+    btn.disabled = true;
+    btn.textContent = t('checking');
+    $('loginErr').classList.add('hidden');
+    try {
+      const d = await api('login', { body: { password: $('loginPw').value } });
+      if (d.ok) {
+        $('loginPw').value = '';
+        enterApp();
+      } else {
+        $('loginErr').textContent = errText(d.error);
+        $('loginErr').classList.remove('hidden');
+      }
+    } catch (_) {
+      $('loginErr').textContent = t('routerUnreachable');
+      $('loginErr').classList.remove('hidden');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = t('signIn');
+    }
+  });
+
+  $('refreshBtn').addEventListener('click', () => {
+    wifiLoaded = false;
+    uplinkLoaded = false;
+    loadStatus(true);
+    showToast(t('refreshed'));
+  });
+
+  $('logoutBtn').addEventListener('click', async () => {
+    try { await api('logout', { method: 'POST' }); } catch (_) {}
+    logoutLocal();
+  });
+
+  // Scan nearby 2.4 GHz Wi-Fi
+  $('scanBtn').addEventListener('click', async () => {
+    const btn = $('scanBtn');
+    btn.disabled = true;
+    $('scanBtnTxt').textContent = t('scanning');
+    try {
+      const d = await api('scan_uplink');
+      if (d.ok) {
+        renderScanList(d.networks || []);
+        showToast(t('scanOk')((d.networks || []).length), 'ok');
+      } else {
+        showToast(t('scanFail'), 'err');
+      }
+    } catch (_) {
+      showToast(t('scanFail'), 'err');
+    } finally {
+      btn.disabled = false;
+      $('scanBtnTxt').textContent = t('scanWifi');
+    }
+  });
+
+  // Save Uplink
+  $('uplinkForm').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const btn = $('saveUplinkBtn');
+    btn.disabled = true;
+    btn.textContent = t('saving');
+    try {
+      const d = await api('save_uplink', {
+        body: {
+          ssid: $('upSsid').value,
+          password: $('upPass').value,
+          channel: String($('upCh').value).trim(),
+          open: $('upOpen').checked ? '1' : '0'
+        }
+      });
+      if (d.ok) {
+        showToast(t('uplinkSavedReboot'), 'ok');
+        $('upPass').value = '';
+      } else {
+        showToast(errText(d.error), 'err');
+      }
+    } catch (_) {
+      showToast(t('routerUnreachable'), 'err');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = t('saveConnect');
+    }
+  });
+
+  // Save Local Wi-Fi
+  $('wifiForm').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const btn = $('saveWifiBtn');
+    btn.disabled = true;
+    btn.textContent = t('saving');
+    try {
+      const d = await api('save_wifi', {
+        body: {
+          ssid5: $('ssid5').value.trim(),
+          key5: $('key5').value,
+          dis5: $('en5').checked ? '0' : '1',
+          ssid2: $('ssid2').value.trim(),
+          key2: $('key2').value
+        }
+      });
+      if (d.ok) {
+        showToast(d.rebooting ? t('wifiSavedReboot') : t('wifiSavedFast'), 'ok');
+        wifiLoaded = false;
+        if (!d.rebooting) setTimeout(() => loadStatus(false), 3500);
+      } else {
+        showToast(errText(d.error), 'err');
+      }
+    } catch (_) {
+      showToast(t('routerUnreachable'), 'err');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = t('saveWifi');
+    }
+  });
+
+  // Inline restart confirmation
+  function renderRebootDefault() {
+    const area = $('rebootArea');
+    if (!area) return;
+    area.innerHTML = `<button id="rebootAskBtn" type="button" class="btn btn-danger">${escHtml(t('restartBtn'))}</button>`;
+    $('rebootAskBtn').addEventListener('click', () => {
+      area.innerHTML = `<div class="confirm-inline">
+        <button id="rebootCancel" type="button" class="btn">${escHtml(t('cancel'))}</button>
+        <button id="rebootConfirm" type="button" class="btn btn-danger">${escHtml(t('confirmRestart'))}</button>
+      </div>`;
+      $('rebootCancel').addEventListener('click', renderRebootDefault);
+      $('rebootConfirm').addEventListener('click', async () => {
+        $('rebootConfirm').disabled = true;
+        $('rebootConfirm').textContent = t('restarting');
+        try {
+          const d = await api('reboot', { method: 'POST' });
+          if (d.ok) {
+            showToast(t('rebootSent'), 'ok');
+          } else {
+            showToast(errText(d.error), 'err');
+            renderRebootDefault();
+          }
+        } catch (_) {
+          showToast(t('rebootSent'), 'ok');
+        }
+      });
+    });
+  }
+
+  applyLang();
+
+  // Check existing HttpOnly session silently on load
+  loadStatus(true, true).then((ok) => {
+    if (ok) startPolling();
+  });
+})();
+</script>
+</body>
+</html>
