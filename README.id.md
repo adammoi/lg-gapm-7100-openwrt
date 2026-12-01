@@ -66,19 +66,39 @@ uci commit network
 
 Ganti `/etc/opkg/distfeeds.conf` dengan [configs/distfeeds.conf](configs/distfeeds.conf) (mengarahkan feed `mips_24kc` ke `archive.openwrt.org/releases/21.02.0/` dan menonaktifkan feed core yang tidak aktif).
 
-## Uplink WISP & Panel Web Opsional
+## Instalasi Otomatis (`install.sh`)
 
-`install.sh` mengatur bootstrap WISP 2.4 GHz anti-bootloop (`configs/rc.local`), interface `wwan`, firewall NAT `wan`, DNS cadangan (`1.1.1.1`, `8.8.8.8`), `distfeeds.conf`, serta memasang panel web ringan dwibahasa (`EN` / `ID`) opsional di `/panel/` (LuCI lengkap tetap tersedia di `/cgi-bin/luci`).
+[install.sh](install.sh) mengotomatiskan konfigurasi OpenWrt setelah flashing di router. Skrip ini idempoten (aman dijalankan ulang) dan membuat cadangan `.bak` sebelum mengubah file bawaan.
+
+### Perubahan yang Dilakukan `install.sh`
+- **Feed paket:** Mengganti `/etc/opkg/distfeeds.conf` dengan URL arsip `21.02.0/mips_24kc` (cadangan: `/etc/opkg/distfeeds.conf.bak`).
+- **Jaringan WISP & firewall:** Membuat `network.wwan` (`device=wlan1-7`, `proto=dhcp`, `force_link=1`), menautkan `wwan` dan `wlan1-7` ke zona firewall `wan` dengan NAT (`masq=1`), serta menambah DNS cadangan (`1.1.1.1`, `8.8.8.8`).
+- **Keamanan radio 2.4 GHz:** Mengunci `HT20`, channel eksplisit (`1–13`), dan memastikan AP root `default_radio1` tetap aktif di `radio1`.
+- **Skrip boot WISP:** Memasang [configs/rc.local](configs/rc.local) ke `/etc/rc.local` (cadangan: `/etc/rc.local.bak`).
+- **Panel web opsional:** Memasang `/www/panel/index.html` dan `/www/cgi-bin/panel-api` (terautentikasi `ubus`) serta mengalihkan `/` ke `/panel/` (cadangan: `/www/index.html.luci.bak`; LuCI lengkap tetap ada di `/cgi-bin/luci`).
+
+### Cara Menjalankan
 
 ```sh
-# Salin repository ke router (opsi -O wajib untuk Dropbear SCP OpenWrt 21.02)
+# 1. Clone repository di PC
+git clone https://github.com/adammoi/lg-gapm-7100-openwrt.git
+cd lg-gapm-7100-openwrt
+
+# 2. Salin file ke router (opsi -O wajib untuk Dropbear SCP OpenWrt 21.02)
 scp -O -r . root@192.168.10.1:/tmp/lg7100
 
-# Jalankan installer
+# 3. Jalankan installer di router
 ssh root@192.168.10.1 "sh /tmp/lg7100/install.sh && rm -rf /tmp/lg7100"
 ```
 
-Buka `http://<ip-router>/panel/`, masuk dengan password `root` OpenWrt, pindai jaringan 2.4 GHz sekitar, pilih SSID tujuan, lalu klik **Simpan & Sambungkan**.
+Setelah selesai, buka `http://<ip-router>/panel/`, masuk dengan password `root` OpenWrt, pindai jaringan 2.4 GHz sekitar, pilih SSID tujuan, lalu klik **Simpan & Sambungkan**.
+
+### Mengembalikan Halaman Utama ke LuCI
+
+```sh
+rm -rf /www/panel /www/cgi-bin/panel-api
+mv /www/index.html.luci.bak /www/index.html
+```
 
 ### Opsional: Tema LuCI Argon
 
