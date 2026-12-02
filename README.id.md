@@ -41,8 +41,29 @@ Unduh image full dump SPI NOR 32 MB melalui [Releases (`v1.0.0`)](https://github
 
 ## Flashing Menggunakan CH341A
 
+### Skema Kabel Metode Jepit Satu-per-Satu (`25 SPI BIOS` → `MX25L25735FMI`)
+
+Jika menggunakan klip jepit satuan (test hook) tanpa adaptor SOP-16, sambungkan 8 pin pada bagian `25 SPI BIOS` di soket ZIF CH341A (sisi tuas) ke IC `U4` (`MX25L25735FMI`, SOP-16) sesuai diagram berikut. Biarkan pin `3–6` dan `11–14` pada `U4` tidak tersambung.
+
+![Skema Kabel CH341A ke MX25L25735FMI Metode Jepit Satuan](docs/ch341a-mx25l25735fmi-wiring.svg)
+
+| Sinyal | Pin ZIF `25 SPI` CH341A | Pin `MX25L25735FMI` (`U4`) | Warna Kabel di Diagram |
+| --- | :---: | :---: | --- |
+| `CS#` | Pin 1 | Pin 7 | Biru |
+| `SO` (`MISO` / `DO`) | Pin 2 | Pin 8 | Toska |
+| `WP#` | Pin 3 | Pin 9 | Ungu |
+| `GND` | Pin 4 | Pin 10 | Hitam |
+| `SI` (`MOSI` / `DI`) | Pin 5 | Pin 15 | Hijau |
+| `SCLK` (`CLK`) | Pin 6 | Pin 16 | Kuning / Amber |
+| `HOLD#` | Pin 7 | Pin 1 (titik / `▼`) | Oranye |
+| `VCC` (`3.3V`) | Pin 8 | Pin 2 | Merah |
+
+> Warna kabel hanya sebagai panduan visual — pastikan posisi fisik pin sesuai di kedua papan sebelum mencolokkan CH341A ke USB. Jika LED CH341A meredup, jalur `VCC` dan `GND` terbalik; segera cabut USB.
+
+### Langkah Flashing
+
 1. Cabut adaptor daya router dan temukan IC SPI NOR `U4` (`MX25L25735FMI`, SOP-16).
-2. Pasang IC ke programmer CH341A 3.3V dengan Pin 1 sesuai penandaan `25 SPI BIOS`.
+2. Pasang IC ke programmer CH341A 3.3V (jumper pada posisi `1–2`) dengan Pin 1 sesuai penandaan `25 SPI BIOS`.
 3. Pada NeoProgrammer, klik **Detect** lalu pilih `MX25L25735E` (`C2 20 19`, 32 MB).
 4. Klik **Read IC** → simpan backup bawaan → **Verify IC** hingga 100% cocok.
 5. Muat `LG7100-openwrt.BIN` → **Erase** → **Write** → **Verify** hingga 100% cocok.
@@ -134,6 +155,8 @@ Jika kesalahan konfigurasi UCI menyebabkan bootloop, IC SPI tidak perlu di-flash
 ```text
 .
 ├── install.sh                    # Instalasi otomatis (WISP, feeds, panel web opsional)
+├── docs/
+│   └── ch341a-mx25l25735fmi-wiring.svg  # Diagram kabel CH341A ke SOP-16 metode jepit satuan
 ├── configs/
 │   ├── rc.local                  # Bootstrap WISP wlan1-7 anti-bootloop
 │   ├── distfeeds.conf            # Feed arsip OpenWrt 21.02.0 (mips_24kc)

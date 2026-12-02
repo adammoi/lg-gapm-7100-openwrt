@@ -1,0 +1,247 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="752" viewBox="0 0 1200 752" role="img" aria-label="CH341A 25 SPI ZIF socket to MX25L25735FMI SOP-16 individual grabber clip wiring diagram">
+  <defs>
+    <style>
+      .bg { fill: #ffffff; }
+      .frame { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.5; }
+      .title { font: 700 21px system-ui, -apple-system, "Segoe UI", Arial, sans-serif; fill: #0f172a; }
+      .subtitle { font: 400 13px system-ui, -apple-system, "Segoe UI", Arial, sans-serif; fill: #475569; }
+      .sec-title { font: 700 14.5px system-ui, -apple-system, "Segoe UI", Arial, sans-serif; fill: #0f172a; }
+      .sec-sub { font: 500 11.5px system-ui, -apple-system, "Segoe UI", Arial, sans-serif; fill: #64748b; }
+      .pin-lbl-w { font: 700 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #f8fafc; }
+      .pin-num { font: 700 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #e2e8f0; }
+      .pin-nc { font: 600 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #64748b; }
+      .ic-text { font: 700 13.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #f8fafc; }
+      .ic-sub { font: 500 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #94a3b8; }
+      .note-title { font: 700 12.5px system-ui, -apple-system, "Segoe UI", Arial, sans-serif; fill: #92400e; }
+      .note-txt { font: 500 12px system-ui, -apple-system, "Segoe UI", Arial, sans-serif; fill: #78350f; }
+      .pcb { fill: #1e293b; stroke: #0f172a; stroke-width: 2; }
+      .zif { fill: #334155; stroke: #64748b; stroke-width: 1.5; }
+      .zif-active { fill: #0f172a; stroke: #38bdf8; stroke-width: 1.8; }
+      .zif-unused { fill: #1e293b; stroke: #475569; stroke-width: 1; stroke-dasharray: 4 3; }
+      .wire { fill: none; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+      .wire-halo { fill: none; stroke: #f8fafc; stroke-width: 7.5; stroke-linecap: round; stroke-linejoin: round; }
+      .badge-txt { font: 700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #ffffff; }
+    </style>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#334155" stroke-width="2"/>
+    </pattern>
+  </defs>
+
+  <!-- Outer card -->
+  <rect class="bg" x="0" y="0" width="1200" height="752"/>
+  <rect class="frame" x="14" y="14" width="1172" height="724" rx="14"/>
+
+  <!-- Header -->
+  <text class="title" x="38" y="48">CH341A (25 SPI BIOS) → MX25L25735FMI (U4 SOP-16) — Individual Grabber Clip Wiring</text>
+  <text class="subtitle" x="38" y="69">Top view for both boards. Pin positions determine function — wire colors are visual references only. Unplug router power before clipping.</text>
+
+  <!-- Section headers -->
+  <text class="sec-title" x="284" y="102" text-anchor="middle">CH341A Black Edition (Top View)</text>
+  <text class="sec-sub" x="284" y="119" text-anchor="middle">Locking lever at TOP · Pin 1 notch faces LEVER · USB at BOTTOM</text>
+
+  <text class="sec-title" x="922" y="102" text-anchor="middle">MX25L25735FMI — U4 SOP-16 (Top View)</text>
+  <text class="sec-sub" x="922" y="119" text-anchor="middle">Pin 1 dot / PCB triangle (▼) at TOP-LEFT · Pins 3–6 &amp; 11–14 NC</text>
+
+  <!-- ==================== LEFT: CH341A BOARD (center x=284) ==================== -->
+  <!-- Locking lever -->
+  <rect x="249" y="138" width="70" height="18" rx="4" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>
+  <rect x="309" y="134" width="22" height="26" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+  <text x="284" y="151" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">LEVER</text>
+
+  <!-- Black PCB body -->
+  <rect class="pcb" x="186" y="158" width="196" height="318" rx="10"/>
+
+  <!-- Jumper 1-2 on LEFT side -->
+  <rect x="170" y="346" width="18" height="44" rx="3" fill="#eab308" stroke="#854d0e" stroke-width="1.5"/>
+  <circle cx="179" cy="358" r="3" fill="#422006"/>
+  <circle cx="179" cy="378" r="3" fill="#422006"/>
+  <line x1="170" y1="368" x2="162" y2="368" stroke="#854d0e" stroke-width="1.4"/>
+  <rect x="112" y="352" width="50" height="32" rx="5" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.2"/>
+  <text x="137" y="366" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#854d0e">Jumper</text>
+  <text x="137" y="378" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" font-weight="700" fill="#854d0e">1–2 SPI</text>
+
+  <!-- 12MHz Crystal on RIGHT side -->
+  <rect x="380" y="348" width="16" height="40" rx="8" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+  <text x="404" y="366" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#475569">12 MHz</text>
+  <text x="404" y="379" font-family="system-ui, sans-serif" font-size="10" fill="#64748b">Crystal</text>
+
+  <!-- USB-A Plug at BOTTOM -->
+  <rect x="240" y="474" width="88" height="42" rx="4" fill="#cbd5e1" stroke="#475569" stroke-width="1.8"/>
+  <rect x="254" y="488" width="16" height="12" rx="1.5" fill="#64748b"/>
+  <rect x="298" y="488" width="16" height="12" rx="1.5" fill="#64748b"/>
+  <text x="284" y="510" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#1e293b">USB PLUG</text>
+
+  <!-- 16-pin ZIF socket outer -->
+  <rect class="zif" x="210" y="172" width="148" height="282" rx="6"/>
+
+  <!-- Top half: 25 SPI BIOS (ACTIVE) -->
+  <rect class="zif-active" x="216" y="178" width="136" height="154" rx="4"/>
+  <path d="M 272 178 A 12 12 0 0 0 296 178" fill="#334155" stroke="#38bdf8" stroke-width="1.6"/>
+  <text x="284" y="202" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" font-weight="700" fill="#38bdf8">25 SPI BIOS</text>
+  <text x="284" y="215" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" fill="#94a3b8">(USE THESE 8 PINS)</text>
+
+  <!-- Bottom half: 24xx EEPROM (UNUSED) -->
+  <rect class="zif-unused" x="216" y="340" width="136" height="108" rx="4"/>
+  <rect x="217" y="341" width="134" height="106" rx="3" fill="url(#hatch)" opacity="0.55"/>
+  <text x="284" y="389" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#94a3b8">24xx I2C EEPROM</text>
+  <text x="284" y="405" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#64748b">LEAVE EMPTY</text>
+  <g fill="#475569">
+    <circle cx="232" cy="356" r="3.8"/><circle cx="336" cy="356" r="3.8"/>
+    <circle cx="232" cy="381" r="3.8"/><circle cx="336" cy="381" r="3.8"/>
+    <circle cx="232" cy="406" r="3.8"/><circle cx="336" cy="406" r="3.8"/>
+    <circle cx="232" cy="431" r="3.8"/><circle cx="336" cy="431" r="3.8"/>
+  </g>
+
+  <!-- ZIF 25 SPI pin labels -->
+  <text class="pin-num" x="243" y="236">1 CS#</text>
+  <text class="pin-num" x="243" y="264">2 DO</text>
+  <text class="pin-num" x="243" y="292">3 WP#</text>
+  <text class="pin-num" x="243" y="320">4 GND</text>
+  <text class="pin-num" x="325" y="236" text-anchor="end">VCC 8</text>
+  <text class="pin-num" x="325" y="264" text-anchor="end">HOLD 7</text>
+  <text class="pin-num" x="325" y="292" text-anchor="end">CLK 6</text>
+  <text class="pin-num" x="325" y="320" text-anchor="end">DI 5</text>
+
+  <!-- ==================== RIGHT: MX25L25735FMI SOP-16 (center x=922, width=212 -> 816..1028) ==================== -->
+  <!-- Pin 1 triangle callout cleanly ABOVE Pin 1 (no wire collision) -->
+  <polygon points="784,173 796,173 790,184" fill="#dc2626"/>
+  <text x="776" y="182" text-anchor="end" font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#dc2626">Pin 1 (▼)</text>
+
+  <!-- SOP-16 IC Body -->
+  <rect class="pcb" x="816" y="176" width="212" height="318" rx="8"/>
+  <!-- Pin 1 orientation notch at top center + dot at top-left -->
+  <path d="M 910 176 A 12 12 0 0 0 934 176" fill="#334155" stroke="#64748b" stroke-width="1.4"/>
+  <circle cx="832" cy="189" r="4" fill="#f8fafc"/>
+
+  <!-- Center chip marking (cleanly inside x=878..966, zero overlap with NC pins!) -->
+  <rect x="875" y="294" width="94" height="82" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+  <text class="ic-text" x="922" y="317" text-anchor="middle">MX25L25735</text>
+  <text class="ic-text" x="922" y="335" text-anchor="middle">FMI-10G</text>
+  <text class="ic-sub"  x="922" y="353" text-anchor="middle">U4 · SOP-16</text>
+  <text class="ic-sub"  x="922" y="368" text-anchor="middle">32 MB · 3.3V</text>
+
+  <!-- SOP-16 Leads (Left active x=794..816, Right active x=1028..1050; y = 204, 240, 276, 312, 348, 384, 420, 456) -->
+  <g stroke="#94a3b8" stroke-width="1.2">
+    <!-- Left active: 1 (204), 2 (240), 7 (420), 8 (456) -->
+    <rect x="794" y="198" width="22" height="12" rx="2" fill="#e2e8f0"/>
+    <rect x="794" y="234" width="22" height="12" rx="2" fill="#e2e8f0"/>
+    <rect x="794" y="414" width="22" height="12" rx="2" fill="#e2e8f0"/>
+    <rect x="794" y="450" width="22" height="12" rx="2" fill="#e2e8f0"/>
+    <!-- Left NC: 3..6 -->
+    <rect x="798" y="270" width="18" height="12" rx="2" fill="#cbd5e1" opacity="0.45"/>
+    <rect x="798" y="306" width="18" height="12" rx="2" fill="#cbd5e1" opacity="0.45"/>
+    <rect x="798" y="342" width="18" height="12" rx="2" fill="#cbd5e1" opacity="0.45"/>
+    <rect x="798" y="378" width="18" height="12" rx="2" fill="#cbd5e1" opacity="0.45"/>
+    <!-- Right active: 16 (204), 15 (240), 10 (420), 9 (456) -->
+    <rect x="1028" y="198" width="22" height="12" rx="2" fill="#e2e8f0"/>
+    <rect x="1028" y="234" width="22" height="12" rx="2" fill="#e2e8f0"/>
+    <rect x="1028" y="414" width="22" height="12" rx="2" fill="#e2e8f0"/>
+    <rect x="1028" y="450" width="22" height="12" rx="2" fill="#e2e8f0"/>
+    <!-- Right NC: 14..11 -->
+    <rect x="1028" y="270" width="18" height="12" rx="2" fill="#cbd5e1" opacity="0.45"/>
+    <rect x="1028" y="306" width="18" height="12" rx="2" fill="#cbd5e1" opacity="0.45"/>
+    <rect x="1028" y="342" width="18" height="12" rx="2" fill="#cbd5e1" opacity="0.45"/>
+    <rect x="1028" y="378" width="18" height="12" rx="2" fill="#cbd5e1" opacity="0.45"/>
+  </g>
+
+  <!-- SOP-16 Pin labels (cleanly aligned left & right, zero overlap with center box) -->
+  <text class="pin-lbl-w" x="826" y="208">1 HOLD#</text>
+  <text class="pin-lbl-w" x="826" y="244">2 VCC</text>
+  <text class="pin-nc"    x="826" y="280">3 NC</text>
+  <text class="pin-nc"    x="826" y="316">4 NC</text>
+  <text class="pin-nc"    x="826" y="352">5 NC</text>
+  <text class="pin-nc"    x="826" y="388">6 NC</text>
+  <text class="pin-lbl-w" x="826" y="424">7 CS#</text>
+  <text class="pin-lbl-w" x="826" y="460">8 SO</text>
+
+  <text class="pin-lbl-w" x="1018" y="208" text-anchor="end">SCLK 16</text>
+  <text class="pin-lbl-w" x="1018" y="244" text-anchor="end">SI 15</text>
+  <text class="pin-nc"    x="1018" y="280" text-anchor="end">NC 14</text>
+  <text class="pin-nc"    x="1018" y="316" text-anchor="end">NC 13</text>
+  <text class="pin-nc"    x="1018" y="352" text-anchor="end">NC 12</text>
+  <text class="pin-nc"    x="1018" y="388" text-anchor="end">NC 11</text>
+  <text class="pin-lbl-w" x="1018" y="424" text-anchor="end">GND 10</text>
+  <text class="pin-lbl-w" x="1018" y="460" text-anchor="end">WP# 9</text>
+
+  <!-- ==================== 8 ROUTED WIRES ==================== -->
+  <!-- TOP GROUP (CH341A Right x=336 -> U4 Top Pins 1, 2, 15, 16) -->
+  <!-- ZIF 8 VCC (Red) -> U4 Pin 2 (794, 240) -->
+  <path class="wire-halo" d="M 336 232 H 752 V 240 H 794"/>
+  <path class="wire" stroke="#dc2626" d="M 336 232 H 752 V 240 H 794"/>
+
+  <!-- ZIF 7 HOLD# (Orange) -> U4 Pin 1 (794, 204) -->
+  <path class="wire-halo" d="M 336 260 H 720 V 204 H 794"/>
+  <path class="wire" stroke="#ea580c" d="M 336 260 H 720 V 204 H 794"/>
+
+  <!-- ZIF 6 CLK (Amber) -> U4 Pin 16 (1050, 204) -->
+  <path class="wire-halo" d="M 336 288 H 690 V 156 H 1106 V 204 H 1050"/>
+  <path class="wire" stroke="#ca8a04" d="M 336 288 H 690 V 156 H 1106 V 204 H 1050"/>
+
+  <!-- ZIF 5 DI/MOSI (Green) -> U4 Pin 15 (1050, 240) -->
+  <path class="wire-halo" d="M 336 316 H 660 V 138 H 1132 V 240 H 1050"/>
+  <path class="wire" stroke="#16a34a" d="M 336 316 H 660 V 138 H 1132 V 240 H 1050"/>
+
+  <!-- BOTTOM GROUP (CH341A Left x=232 -> Left Gutter x=44..98 -> Bottom Bus y=536..614 -> U4 Pins 7, 8, 9, 10) -->
+  <!-- ZIF 1 CS# (Blue) -> U4 Pin 7 (794, 420) -->
+  <path class="wire-halo" d="M 232 232 H 44 V 536 H 720 V 420 H 794"/>
+  <path class="wire" stroke="#2563eb" d="M 232 232 H 44 V 536 H 720 V 420 H 794"/>
+
+  <!-- ZIF 2 DO/MISO (Teal) -> U4 Pin 8 (794, 456) -->
+  <path class="wire-halo" d="M 232 260 H 62 V 562 H 750 V 456 H 794"/>
+  <path class="wire" stroke="#0891b2" d="M 232 260 H 62 V 562 H 750 V 456 H 794"/>
+
+  <!-- ZIF 3 WP# (Purple) -> U4 Pin 9 (1050, 456) -->
+  <path class="wire-halo" d="M 232 288 H 80 V 588 H 1106 V 456 H 1050"/>
+  <path class="wire" stroke="#9333ea" d="M 232 288 H 80 V 588 H 1106 V 456 H 1050"/>
+
+  <!-- ZIF 4 GND (Charcoal) -> U4 Pin 10 (1050, 420) -->
+  <path class="wire-halo" d="M 232 316 H 98 V 614 H 1132 V 420 H 1050"/>
+  <path class="wire" stroke="#1e293b" d="M 232 316 H 98 V 614 H 1132 V 420 H 1050"/>
+
+  <!-- Inline signal callout pills -->
+  <rect x="407.6" y="221.0" width="194.8" height="22" rx="11" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
+  <text class="badge-txt" x="505.0" y="236.0" text-anchor="middle">VCC 3.3V · ZIF 8 → Pin 2</text>
+  <rect x="418.4" y="249.0" width="173.2" height="22" rx="11" fill="#ea580c" stroke="#ffffff" stroke-width="1.5"/>
+  <text class="badge-txt" x="505.0" y="264.0" text-anchor="middle">HOLD# · ZIF 7 → Pin 1</text>
+  <rect x="418.4" y="277.0" width="173.2" height="22" rx="11" fill="#b45309" stroke="#ffffff" stroke-width="1.5"/>
+  <text class="badge-txt" x="505.0" y="292.0" text-anchor="middle">SCLK · ZIF 6 → Pin 16</text>
+  <rect x="400.4" y="305.0" width="209.2" height="22" rx="11" fill="#15803d" stroke="#ffffff" stroke-width="1.5"/>
+  <text class="badge-txt" x="505.0" y="320.0" text-anchor="middle">SI (MOSI) · ZIF 5 → Pin 15</text>
+  <rect x="419.0" y="525.0" width="172.0" height="22" rx="11" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
+  <text class="badge-txt" x="505.0" y="540.0" text-anchor="middle">CS# · ZIF 1 → Pin 7</text>
+  <rect x="404.0" y="551.0" width="202.0" height="22" rx="11" fill="#0e7490" stroke="#ffffff" stroke-width="1.5"/>
+  <text class="badge-txt" x="505.0" y="566.0" text-anchor="middle">SO (MISO) · ZIF 2 → Pin 8</text>
+  <rect x="419.0" y="577.0" width="172.0" height="22" rx="11" fill="#7e22ce" stroke="#ffffff" stroke-width="1.5"/>
+  <text class="badge-txt" x="505.0" y="592.0" text-anchor="middle">WP# · ZIF 3 → Pin 9</text>
+  <rect x="419.0" y="603.0" width="172.0" height="22" rx="11" fill="#1e293b" stroke="#ffffff" stroke-width="1.5"/>
+  <text class="badge-txt" x="505.0" y="618.0" text-anchor="middle">GND · ZIF 4 → Pin 10</text>
+
+  <!-- Endpoint contact dots -->
+  <g stroke="#ffffff" stroke-width="1.6">
+    <!-- CH341A Left -->
+    <circle cx="232" cy="232" r="5" fill="#2563eb"/>
+    <circle cx="232" cy="260" r="5" fill="#0891b2"/>
+    <circle cx="232" cy="288" r="5" fill="#9333ea"/>
+    <circle cx="232" cy="316" r="5" fill="#1e293b"/>
+    <!-- CH341A Right -->
+    <circle cx="336" cy="232" r="5" fill="#dc2626"/>
+    <circle cx="336" cy="260" r="5" fill="#ea580c"/>
+    <circle cx="336" cy="288" r="5" fill="#ca8a04"/>
+    <circle cx="336" cy="316" r="5" fill="#16a34a"/>
+    <!-- U4 Left -->
+    <circle cx="794" cy="204" r="5" fill="#ea580c"/>
+    <circle cx="794" cy="240" r="5" fill="#dc2626"/>
+    <circle cx="794" cy="420" r="5" fill="#2563eb"/>
+    <circle cx="794" cy="456" r="5" fill="#0891b2"/>
+    <!-- U4 Right -->
+    <circle cx="1050" cy="204" r="5" fill="#ca8a04"/>
+    <circle cx="1050" cy="240" r="5" fill="#16a34a"/>
+    <circle cx="1050" cy="420" r="5" fill="#1e293b"/>
+    <circle cx="1050" cy="456" r="5" fill="#9333ea"/>
+  </g>
+
+  <!-- Bottom Safety Callout Strip -->
+  <rect x="38" y="654" width="1124" height="60" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5"/>
+  <text class="note-title" x="56" y="678">SAFETY CHECK BEFORE PLUGGING CH341A INTO USB:</text>
+  <text class="note-txt" x="56" y="699">1. Router power unplugged   ·   2. CH341A jumper on 1–2 (SPI mode)   ·   3. U4 pins 3–6 &amp; 11–14 left empty   ·   4. Dim CH341A LED = reversed VCC/GND — unplug immediately.</text>
+</svg>

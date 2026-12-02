@@ -41,8 +41,29 @@ Download the 32 MB full SPI NOR flash image from [Releases (`v1.0.0`)](https://g
 
 ## Flashing via CH341A
 
+### Individual Grabber Clip Wiring (`25 SPI BIOS` → `MX25L25735FMI`)
+
+If using individual test hook clips instead of a SOP-16 adapter, connect the 8 pins in the `25 SPI BIOS` half of the CH341A ZIF socket (lever side) to `U4` (`MX25L25735FMI`, SOP-16) as shown below. Leave `U4` pins `3–6` and `11–14` unconnected.
+
+![CH341A to MX25L25735FMI Grabber Clip Wiring](docs/ch341a-mx25l25735fmi-wiring.svg)
+
+| Signal | CH341A `25 SPI` ZIF Pin | `MX25L25735FMI` (`U4`) Pin | Diagram Wire Color |
+| --- | :---: | :---: | --- |
+| `CS#` | Pin 1 | Pin 7 | Blue |
+| `SO` (`MISO` / `DO`) | Pin 2 | Pin 8 | Teal |
+| `WP#` | Pin 3 | Pin 9 | Purple |
+| `GND` | Pin 4 | Pin 10 | Black |
+| `SI` (`MOSI` / `DI`) | Pin 5 | Pin 15 | Green |
+| `SCLK` (`CLK`) | Pin 6 | Pin 16 | Amber |
+| `HOLD#` | Pin 7 | Pin 1 (dot / `▼`) | Orange |
+| `VCC` (`3.3V`) | Pin 8 | Pin 2 | Red |
+
+> Wire colors are visual references only — verify physical pin positions on both boards before plugging CH341A into USB. If the CH341A power LED dims, `VCC` and `GND` are reversed; unplug immediately.
+
+### Flashing Steps
+
 1. Disconnect power from the router and locate SPI NOR IC `U4` (`MX25L25735FMI`, SOP-16).
-2. Connect the IC to a 3.3V CH341A programmer with Pin 1 aligned per the `25 SPI BIOS` marking.
+2. Connect the IC to a 3.3V CH341A programmer (jumper on `1–2`) with Pin 1 aligned per the `25 SPI BIOS` marking.
 3. In NeoProgrammer, click **Detect** and select `MX25L25735E` (`C2 20 19`, 32 MB).
 4. **Read IC** → save a stock backup → **Verify IC** until 100% match.
 5. Load `LG7100-openwrt.BIN` → **Erase** → **Write** → **Verify** until 100% match.
@@ -134,6 +155,8 @@ If an invalid UCI configuration causes a bootloop, re-flashing the SPI IC is not
 ```text
 .
 ├── install.sh                    # Automated setup (WISP, feeds, optional web panel)
+├── docs/
+│   └── ch341a-mx25l25735fmi-wiring.svg  # CH341A to SOP-16 grabber clip wiring diagram
 ├── configs/
 │   ├── rc.local                  # Bootloop-safe wlan1-7 WISP bootstrap
 │   ├── distfeeds.conf            # OpenWrt 21.02.0 archive feeds (mips_24kc)
